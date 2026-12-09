@@ -94,7 +94,7 @@ if st.sidebar.button('Sair'):
     st.session_state.clear(); st.rerun()
 manager=user['role'] in ['Administrador','RH']
 menus=['Painel','Lançar ausência','Registros e relatórios']
-if manager: menus+=['Funcionários','Conferência RH']
+if manager: menus+=['Funcionários','Conferência RH','Editar / excluir lançamentos']
 if user['role']=='Administrador': menus+=['Usuários','Links das lojas','Auditoria e backup']
 menus+=['Minha senha']
 page=st.sidebar.radio('Menu',menus)
@@ -143,6 +143,69 @@ elif page=='Registros e relatórios':
     st.caption('O filtro inclui ocorrências que cruzam o período. Dias corridos não equivalem a dias de trabalho ou desconto salarial; registros cancelados não devem compor totais de ausência.')
     st.download_button('Baixar relatório CSV (abre no Excel)',csv_bytes(export),'relatorio_ausencias.csv','text/csv',disabled=not export)
 
+elif page=='Editar / excluir lançamentos':
+    st.subheader('Editar / excluir lançamentos')
+    flash=st.session_state.pop('management_success',None)
+    if flash: st.success(flash)
+    search=st.text_input('Buscar funcionário, matrícula, loja ou número do registro').strip().casefold()
+    found=[r for r in records if not search or search in f"{r['id']} {r['funcionario']} {r['matricula']} {r['setor']}".casefold()]
+    st.dataframe(found,width='stretch',hide_index=True)
+    if not found:
+        st.info('Nenhum lançamento encontrado.'); st.stop()
+    labels={r['id']:f"#{r['id']} — {r['funcionario']} — {r['setor']} — {r['inicio']} ({r['situacao']})" for r in found}
+    aid=st.selectbox('Selecione o lançamento',list(labels),format_func=labels.get)
+    try: old=db.absence_for_edit(uid,aid)
+    except ValueError as e: fail(e); st.stop()
+    # Keep the version that was loaded with the form, not the latest database version.
+    if st.session_state.get('edit_selected_id')!=aid or st.session_state.get('reload_edit',False):
+        st.session_state.edit_selected_id=aid
+        st.session_state.edit_loaded=dict(old)
+        st.session_state.reload_edit=False
+        st.session_state.edit_generation=st.session_state.get('edit_generation',0)+1
+    loaded=st.session_state.edit_loaded
+    if st.button('Atualizar dados do lançamento'):
+        st.session_state.reload_edit=True; st.rerun()
+    st.caption('Edição disponível para administrador e RH. Excluir definitivamente: somente administrador. Quem usa o link de loja continua sem acesso a esta tela.')
+    if loaded['status']!='Cancelada':
+        employees=db.employees(uid,False)
+        names={e['id']:f"{e['code']} — {e['name']} ({e['sector']})" for e in employees}
+        st.warning('Ao salvar uma edição, o registro volta para Pendente e precisa de nova conferência do RH. O autor e a data do lançamento original são preservados.')
+        with st.form(f"edit_absence_{aid}_{st.session_state.edit_generation}"):
+            eid=st.selectbox('Funcionário',list(names),index=list(names).index(loaded['employee']),format_func=names.get)
+            a,b=st.columns(2)
+            start=a.date_input('Primeiro dia',date.fromisoformat(loaded['start']))
+            end=b.date_input('Último dia',date.fromisoformat(loaded['end']))
+            kind=st.selectbox('Tipo de ausência',KINDS,index=KINDS.index(loaded['kind']))
+            note=st.text_area('Observações administrativas',value=loaded['note'],max_chars=2000)
+            st.caption('Anexo atual: '+(loaded['attachment_name'] or 'Nenhum'))
+            action=st.selectbox('O que fazer com o anexo?',['Manter','Remover','Substituir'])
+            f=st.file_uploader('Novo comprovante (usado somente ao escolher Substituir)',type=['pdf','jpg','jpeg','png'])
+            reason=st.text_area('Motivo da edição (obrigatório)',max_chars=500)
+            if st.form_submit_button('Salvar edição',type='primary'):
+                try:
+                    db.edit_absence(uid,aid,loaded['revision'],eid,start,end,kind,note,reason,action,f.name if f else None,f.getvalue() if f else None)
+                    st.session_state.management_success=f'Lançamento #{aid} atualizado e enviado para nova conferência.'
+                    st.session_state.reload_edit=True; st.rerun()
+                except ValueError as e: fail(e)
+    else:
+        st.info('Registro cancelado: edição bloqueada. O administrador pode excluir; para lançar novamente, use Lançar ausência.')
+    if user['role']=='Administrador':
+        st.divider()
+        st.subheader('Excluir definitivamente')
+        st.warning('A exclusão remove o lançamento e o anexo do banco atual. Não pode ser desfeita pela tela. A auditoria mantém o número do registro, responsável e motivo; backups e arquivos já baixados não são apagados. Para apenas invalidar, use Cancelada na conferência RH.')
+        with st.form(f'delete_absence_{aid}'):
+            reason=st.text_area('Motivo da exclusão (obrigatório)',max_chars=500)
+            confirm=st.text_input(f'Digite {aid} para confirmar a exclusão deste registro')
+            check=st.checkbox('Confirmo a exclusão definitiva do lançamento selecionado')
+            if st.form_submit_button('Excluir lançamento'):
+                try:
+                    if not check or confirm.strip()!=str(aid): raise ValueError('Marque a confirmação e digite o número correto do registro.')
+                    db.delete_absence(uid,aid,loaded['revision'],reason)
+                    st.session_state.pop('edit_selected_id',None)
+                    st.session_state.management_success=f'Lançamento #{aid} excluído.'
+                    st.rerun()
+                except ValueError as e: fail(e)
+
 elif page=='Funcionários':
     with st.form('employee',clear_on_submit=True):
         code=st.text_input('Matrícula'); name=st.text_input('Nome completo'); sector=st.text_input('Setor (use o mesmo nome do setor do encarregado)')
@@ -179,7 +242,7 @@ elif page=='Conferência RH':
     with st.form('review'):
         status=st.selectbox('Resultado',['Justificada','Não justificada','Cancelada'])
         note=st.text_area('Parecer / motivo (obrigatório)',max_chars=2000)
-        st.caption('Cancelamento mantém o histórico. Para corrigir datas, cancele e faça um novo lançamento. O envio de atestado não justifica automaticamente a ausência.')
+        st.caption('Cancelamento mantém o histórico. Para corrigir dados, use Editar / excluir lançamentos. O envio de atestado não justifica automaticamente a ausência.')
         if st.form_submit_button('Salvar conferência'):
             try: db.review(uid,aid,status,note); st.rerun()
             except ValueError as e: fail(e)
@@ -223,6 +286,8 @@ elif page=='Links das lojas':
                     parsed=urlsplit(public_base.strip())
                     if parsed.scheme!='https' or not parsed.netloc or parsed.username or parsed.password or parsed.query or parsed.fragment:
                         raise ValueError('Informe um endereço HTTPS válido, sem usuário, senha, parâmetros ou fragmento.')
+                    if parsed.hostname and parsed.hostname.lower() in ['github.com','www.github.com','gitlab.com','bitbucket.org']:
+                        raise ValueError('Esse endereço é um repositório. Informe o endereço do aplicativo publicado, não o GitHub.')
                     if parsed.hostname in ['localhost','127.0.0.1','::1']:
                         raise ValueError('Use o endereço publicado, não localhost.')
                     from datetime import datetime, timezone

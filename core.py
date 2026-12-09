@@ -20,6 +20,10 @@ class Store:
             CREATE INDEX IF NOT EXISTS absence_dates ON absences(employee,start,end);
             CREATE TABLE IF NOT EXISTS access_links(id INTEGER PRIMARY KEY, token_hash TEXT UNIQUE NOT NULL, user_id INTEGER NOT NULL REFERENCES users(id), sector TEXT NOT NULL, label TEXT NOT NULL, expires_at TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, created_by INTEGER NOT NULL REFERENCES users(id), created_at TEXT NOT NULL);
             ''')
+        with self.conn() as c:
+            columns={r['name'] for r in c.execute('PRAGMA table_info(absences)')}
+            if 'revision' not in columns:
+                c.execute('ALTER TABLE absences ADD COLUMN revision INTEGER NOT NULL DEFAULT 0')
     def seed_employees(self, records):
         """Load bundled employees once; never overwrite existing registrations."""
         codes=[r['code'] for r in records]
@@ -42,6 +46,7 @@ class Store:
         c = sqlite3.connect(self.path, timeout=20)
         c.row_factory = sqlite3.Row
         c.execute('PRAGMA foreign_keys=ON')
+        c.execute('PRAGMA secure_delete=ON')
         try:
             with c:
                 yield c
@@ -170,7 +175,7 @@ class Store:
             old=c.execute('SELECT status FROM absences WHERE id=?',(aid,)).fetchone()
             if not old: raise ValueError('Registro inexistente.')
             if old['status']=='Cancelada': raise ValueError('Registro cancelado não pode ser reaberto. Faça um novo lançamento.')
-            c.execute('UPDATE absences SET status=?,review_note=?,reviewed_by=?,reviewed_at=? WHERE id=?',(status,note.strip(),uid,self.stamp(),aid))
+            c.execute('UPDATE absences SET status=?,review_note=?,reviewed_by=?,reviewed_at=?,revision=revision+1 WHERE id=?',(status,note.strip(),uid,self.stamp(),aid))
             self.audit(c,uid,'Conferir ausência',aid,json.dumps({'de':old['status'],'para':status,'parecer':note.strip()},ensure_ascii=False))
     def attachment(self,uid,aid):
         self.require(uid,['Administrador','RH'])
@@ -228,3 +233,48 @@ class Store:
         with self.conn() as c:
             c.execute('UPDATE access_links SET active=0 WHERE id=?',(lid,))
             self.audit(c,uid,'Desativar link de loja',lid)
+
+    def absence_for_edit(self,uid,aid):
+        self.require(uid,['Administrador','RH'])
+        rows=self.rows('SELECT id,employee,start,end,kind,note,status,revision,attachment_name FROM absences WHERE id=?',(aid,))
+        if not rows: raise ValueError('Registro não encontrado ou já excluído.')
+        return rows[0]
+    def edit_absence(self,uid,aid,revision,eid,start,end,kind,note,reason,attachment_action='Manter',filename=None,data=None):
+        self.require(uid,['Administrador','RH'])
+        self.allowed_employee(uid,eid)
+        start,end=date.fromisoformat(str(start)),date.fromisoformat(str(end))
+        if end<start: raise ValueError('A data final não pode ser anterior à inicial.')
+        if kind not in KINDS: raise ValueError('Tipo de ausência inválido.')
+        if not reason.strip() or len(reason)>500: raise ValueError('Informe o motivo da edição (até 500 caracteres).')
+        if len(note)>2000: raise ValueError('Observação limitada a 2.000 caracteres.')
+        if attachment_action not in ['Manter','Remover','Substituir']: raise ValueError('Ação de anexo inválida.')
+        if attachment_action=='Substituir':
+            if not data or len(data)>10*1024*1024: raise ValueError('Envie um anexo válido de até 10 MB.')
+            filename=Path(filename or '').name
+            ext=Path(filename).suffix.lower()
+            valid=(ext=='.pdf' and data.startswith(b'%PDF-')) or (ext in ['.jpg','.jpeg'] and data.startswith(b'\xff\xd8\xff')) or (ext=='.png' and data.startswith(b'\x89PNG\r\n\x1a\n'))
+            if not valid: raise ValueError('Anexe somente PDF, JPEG ou PNG válido.')
+        with self.conn() as c:
+            c.execute('BEGIN IMMEDIATE')
+            old=c.execute('SELECT * FROM absences WHERE id=?',(aid,)).fetchone()
+            if not old: raise ValueError('Registro não encontrado ou já excluído.')
+            if old['revision']!=revision: raise ValueError('Este registro mudou. Atualize a página antes de editar.')
+            if old['status']=='Cancelada': raise ValueError('Registro cancelado não pode ser editado; faça novo lançamento ou exclua como administrador.')
+            if c.execute("SELECT id FROM absences WHERE id!=? AND employee=? AND status!='Cancelada' AND start<=? AND end>=?",(aid,eid,str(end),str(start))).fetchone():
+                raise ValueError('Já existe outra ausência para esse funcionário nesse período.')
+            if attachment_action=='Manter': filename,data=old['attachment_name'],old['attachment']
+            if attachment_action=='Remover': filename,data=None,None
+            c.execute("UPDATE absences SET employee=?,start=?,end=?,kind=?,note=?,status='Pendente',reviewed_by=NULL,reviewed_at=NULL,review_note=NULL,attachment_name=?,attachment=?,revision=revision+1 WHERE id=?",(eid,str(start),str(end),kind,note.strip(),filename,data,aid))
+            fields={'employee':eid,'start':str(start),'end':str(end),'kind':kind,'note':note.strip()}
+            changed=[k for k,v in fields.items() if old[k]!=v]
+            self.audit(c,uid,'Editar ausência',aid,json.dumps({'motivo':reason.strip(),'campos_alterados':changed,'anexo':attachment_action,'situacao_anterior':old['status'],'situacao_nova':'Pendente'},ensure_ascii=False))
+    def delete_absence(self,uid,aid,revision,reason):
+        self.require(uid,['Administrador'])
+        if not reason.strip() or len(reason)>500: raise ValueError('Informe o motivo da exclusão (até 500 caracteres).')
+        with self.conn() as c:
+            c.execute('BEGIN IMMEDIATE')
+            old=c.execute('SELECT id,status,revision FROM absences WHERE id=?',(aid,)).fetchone()
+            if not old: raise ValueError('Registro não encontrado ou já excluído.')
+            if old['revision']!=revision: raise ValueError('Este registro mudou. Atualize a página antes de excluir.')
+            self.audit(c,uid,'Excluir ausência',aid,json.dumps({'motivo':reason.strip(),'situacao_anterior':old['status']},ensure_ascii=False))
+            c.execute('DELETE FROM absences WHERE id=?',(aid,))
