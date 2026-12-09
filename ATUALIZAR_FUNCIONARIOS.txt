@@ -1,0 +1,61 @@
+ATUALIZAÇÃO — EDITAR FUNCIONÁRIOS CADASTRADOS
+
+COMO ATUALIZAR
+1. Faça e BAIXE um backup completo antes de atualizar.
+2. Substitua OS DOIS arquivos app.py e core.py juntos no GitHub, no mesmo
+   local onde o aplicativo já usa esses arquivos. Salve a alteração.
+3. Aguarde a atualização e reinicie o app na hospedagem. No Streamlit Cloud:
+   Manage app / Reboot app. Na instalação local, feche e abra o sistema.
+4. Não apague/substitua a pasta dados, banco, lista inicial ou configurações.
+   Este ZIP é uma atualização e não contém banco de dados.
+5. Entre novamente como Administrador ou RH.
+
+COMO EDITAR
+Menu Funcionários > Editar funcionários cadastrados.
+Busque por nome, matrícula ou loja e selecione o funcionário.
+Altere matrícula, nome, loja/setor e situação ativo/inativo.
+Para loja nova, escolha Cadastrar nova loja/setor e informe o nome correto.
+Informe o motivo da edição e clique em Salvar alterações do funcionário.
+Matrícula já usada por outro funcionário é recusada. Campos obrigatórios
+vazios e alteração sobre uma versão antiga do cadastro também são recusados.
+Se outra pessoa editar o mesmo funcionário, clique em Atualizar dados do
+funcionário e repita a alteração sem sobrescrever mudanças recentes.
+
+PERMISSÕES E HISTÓRICO
+Administrador e RH podem editar funcionários; o encarregado pelo link não.
+O ID interno permanece: não precisa excluir e cadastrar novamente.
+Todos os lançamentos do funcionário continuam vinculados a ele. Nome e
+matrícula nos relatórios acompanham as correções do cadastro atual.
+Ao transferir para outra loja, a lista do link da nova loja passa a incluir
+esse funcionário, se ele estiver ativo; a loja anterior deixa de incluí-lo.
+Não precisa recriar o link da loja para a lista refletir a transferência.
+Cada ausência guarda a loja em que foi registrada, para que uma transferência
+posterior não mova o histórico nem exponha registros de outra loja. Editar
+somente datas/tipo/observação de uma ausência preserva sua loja histórica.
+Se corrigir o funcionário de uma ausência para OUTRA pessoa, a loja desse
+lançamento passa a ser a loja atual da pessoa selecionada.
+Na primeira aplicação desta atualização, os registros antigos sem loja
+histórica recebem a loja que consta no cadastro atual. Transferências feitas
+antes desta versão não podem ser reconstruídas automaticamente.
+Inativar mantém funcionário e histórico, mas impede novos lançamentos e
+remove o funcionário da lista dos links. Reativar volta a permitir lançamentos.
+A edição do funcionário é registrada na auditoria com responsável, motivo,
+campos alterados e mudança de loja, quando houver.
+Esta atualização NÃO exclui funcionários; seu pedido foi adicionar edição.
+
+FUNÇÕES PRESERVADAS
+Cadastro inicial dos 263 funcionários, novos cadastros, edição de usuários,
+edição/exclusão de ausências, links exclusivos de lojas, relatórios, criação
+e restauração de backups continuam disponíveis. Dados da instalação atual
+são preservados: este pacote não substitui o banco.
+O banco recebe novos campos de controle e loja histórica automaticamente.
+Backups anteriores continuam sendo validados e atualizados ao restaurar.
+Como já informado, restauração substitui dados e desativa links por segurança.
+Esta entrega não altera automaticamente seu site publicado.
+
+VERIFICAÇÃO
+23 testes automatizados passaram (sistema, links, ausências, usuários,
+backup e funcionários). Testada edição pela interface de nome/matrícula/
+loja, preservação dos 263 cadastros, histórico na loja original, acesso RH
+e bloqueio do menu de edição para quem usa link de loja. A aplicação na
+sua hospedagem precisa ser conferida depois de atualizar os dois arquivos.
