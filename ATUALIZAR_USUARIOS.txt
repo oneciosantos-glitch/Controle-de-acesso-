@@ -1,0 +1,58 @@
+ATUALIZAÇÃO — EDIÇÃO DE USUÁRIOS
+
+Este pacote atualiza app.py e core.py. Mantém as funções anteriores de
+editar/excluir ausências e de links exclusivos por loja. Não traz banco
+para não substituir funcionários, contas, lançamentos ou links existentes.
+
+COMO APLICAR
+1. Faça backup completo antes da atualização e reserve uma janela de manutenção.
+2. Substitua OS DOIS arquivos app.py e core.py juntos no GitHub, na mesma
+   pasta usada pelo aplicativo. Não substitua só app.py, pois isso causa
+   erro de função inexistente no arquivo core.py antigo.
+3. Salve a alteração e aguarde a hospedagem atualizar. No Streamlit Cloud,
+   abra Manage app e Reboot app para garantir que os dois arquivos novos
+   foram carregados. Na instalação local, feche e reabra o sistema.
+4. Não apague/substitua a pasta dados, o banco ausencias.sqlite3, a lista de
+   funcionários ou as configurações e segredos de hospedagem.
+5. Entre novamente no sistema após atualizar. Sessões anteriores precisam
+   de novo login. O controle de versão de usuário é adicionado ao banco
+   automaticamente, sem mudar IDs ou cadastros.
+
+COMO EDITAR
+Entre como Administrador > Usuários > Editar usuários.
+Selecione o usuário e altere:
+- Nome;
+- Login (não pode duplicar o de outra conta);
+- Perfil: Administrador, RH ou Encarregado;
+- Loja do encarregado;
+- Acesso ativo/inativo;
+- Nova senha, se desejar redefinir. Deixe os dois campos vazios para manter.
+Informe o motivo e clique em Salvar alterações do usuário.
+A senha nova requer no mínimo 12 caracteres e confirmação. A senha atual
+não é exibida nem recuperável. Avise o usuário em canal privado se redefinir.
+
+REGRAS DE SEGURANÇA
+Somente administrador edita contas. Você pode alterar seu próprio nome,
+login e senha, mas não desativar sua conta nem retirar seu perfil de
+administrador. O sistema exige ao menos um administrador ativo.
+Ao alterar qualquer cadastro ou senha, a sessão antiga desse usuário é
+invalidada na próxima interação e ele precisa entrar novamente.
+Ao alterar loja/perfil ou desativar o acesso, os links ativos associados ao
+usuário são desativados. Se necessário, gere novos links para a nova loja.
+Reativar o usuário não reativa links antigos. Alterar somente nome/login/
+senha não desativa os links, pois eles são acessos independentes por chave.
+O usuário por link continua somente lançando ausências, sem acesso a esta
+edição ou ao histórico. Se quiser bloquear o acesso por link, desative o link
+ou o usuário associado, não apenas troque a senha.
+Os lançamentos anteriores permanecem. O nome mostrado como autor acompanha
+o nome atual do cadastro. A auditoria registra a ação, campos alterados e
+motivo, sem guardar senhas em texto.
+Se outra pessoa modificar o usuário enquanto você edita, o sistema impede
+sobrescrever; use Atualizar dados do usuário e repita a edição.
+
+VALIDAÇÃO
+16 testes automatizados passaram para sistema, links, edição/exclusão de
+ausências e edição de usuários. Foram verificados pela interface: alteração
+de nome/login/senha, novo login, invalidação de sessão antiga, troca de loja
+com desativação dos links, edição da própria conta e preservação da tela
+anterior de ausências. O site publicado não foi atualizado nesta entrega.
