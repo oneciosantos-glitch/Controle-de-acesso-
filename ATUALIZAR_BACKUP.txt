@@ -1,0 +1,68 @@
+ATUALIZAÇÃO — BUSCAR E RESTAURAR BACKUP
+
+O botão de restauração agora fica em Auditoria e backup, acessível somente
+para Administrador. Esta atualização preserva a edição de usuários, a edição/
+exclusão de ausências e a geração de links por loja.
+
+ATUALIZAR SEM PERDER DADOS
+1. Faça e BAIXE um backup antes de atualizar.
+2. Substitua app.py e core.py JUNTOS no GitHub, nas mesmas pastas atuais.
+3. Salve e aguarde a publicação. No Streamlit Cloud, reinicie em Manage app /
+   Reboot app. Em instalação local, feche e abra novamente.
+4. NÃO apague/substitua dados, ausencias.sqlite3, lista de funcionários ou
+   configurações/segredos da hospedagem. O ZIP não traz banco de dados.
+5. Entre novamente depois da atualização.
+
+CRIAR BACKUP NÃO É BAIXAR
+Clique em Preparar backup completo e depois em Baixar backup. O segundo
+botão salva o arquivo no computador (normalmente na pasta Downloads).
+Se só preparou e fechou a sessão, gere e baixe novamente.
+
+BUSCAR E RESTAURAR
+1. Entre como administrador e abra Auditoria e backup.
+2. Em Buscar e restaurar backup, use Buscar arquivo de backup no computador
+   (o seletor pode mostrar Browse files / Procurar arquivos no navegador).
+3. Escolha o arquivo .sqlite3 que você baixou. Aceita também .db ou .sqlite,
+   desde que sejam bancos reais deste sistema, não ZIP, CSV ou planilha.
+4. Clique em Validar backup selecionado e confira os totais exibidos.
+5. Tenha o login e senha de administrador que EXISTIAM NA DATA DO BACKUP.
+6. Suspenda os lançamentos da equipe durante a restauração.
+7. Informe sua senha ATUAL de administrador, o motivo, digite RESTAURAR e
+   marque a confirmação. Clique em Restaurar backup e substituir os dados.
+8. Entre novamente com o login e a senha que existiam no backup.
+9. Gere novos links das lojas: TODOS os links restaurados são desativados
+   por segurança para não reativar acessos antigos sem sua revisão.
+
+ATENÇÃO
+Restaurar substitui funcionários, usuários, senhas, ausências, anexos e
+histórico de auditoria pelo conteúdo do arquivo. NÃO mescla dados. Alterações
+posteriores ao backup deixam de estar no banco restaurado.
+Não use restauração só para consultar um arquivo ou antes de toda atualização.
+O sistema valida formato, tabelas, integridade, referências e administrador
+ativo, mas não consegue comprovar a origem/autenticidade do arquivo. Use
+somente backups confiáveis do seu próprio sistema e guarde-os protegidos.
+A restauração aplica uma transação: falha antes de concluir mantém os dados
+atuais. O sistema não faz cópia de arquivos externos à base SQLite.
+Antes de substituir, cria automaticamente uma cópia do banco atual na pasta
+de dados. Depois de entrar novamente, ela pode ser baixada na seção Cópias
+de segurança anteriores à restauração. Evite acumular cópias: gerencie sua
+retenção com cuidado no servidor, pois contêm dados pessoais e documentos.
+Backup antigo pode não refletir todos os recursos novos; o sistema atualiza
+as estruturas conhecidas. Arquivos de sistemas diferentes serão recusados.
+A lista de funcionários iniciais não será reimportada sobre um backup
+restaurado de propósito: prevalece o conteúdo do backup.
+Sessões de login existentes expiram na próxima interação após restaurar.
+A hospedagem deve ter disco persistente; não use disco temporário para banco
+ou cópias. O limite interno de restauração é 200 MB, mas o servidor/navegador
+pode impor limite menor. O iniciador Windows anterior configura 10 MB por
+upload; se seu backup for maior, ajuste a configuração server.maxUploadSize
+com suporte técnico antes de tentar, sem alterar limite dos anexos médicos.
+Esta entrega NÃO restaura seu banco nem atualiza seu site automaticamente.
+
+TESTES
+20 testes automatizados passaram, incluindo restauração de backup antigo,
+recuperação de anexos/senha, cópia anterior, permissões e links desativados.
+Na interface, foram testados preparação/download, exibição do seletor e o
+fluxo de validação/restauração com arquivo simulado pelo teste. Upload pelo
+seu navegador e funcionamento na sua hospedagem precisam ser verificados
+após aplicar a atualização.
