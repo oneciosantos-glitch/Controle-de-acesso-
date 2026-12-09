@@ -1,0 +1,175 @@
+NOVIDADE: LINK EXCLUSIVO PARA LANÇAMENTO POR LOJA
+
+COMO GERAR
+1. Entre no sistema como administrador.
+2. Em Usuários, cadastre um encarregado e escolha a loja correspondente.
+3. Abra Links das lojas, informe o endereço HTTPS real da publicação,
+   selecione a loja/encarregado, identifique o link e escolha a validade.
+4. Clique em Gerar link exclusivo. Copie o link exibido e envie em mensagem
+   privada ao encarregado. Não precisa enviar a senha de administração.
+5. Ao abrir, a pessoa verá SOMENTE o formulário de lançamento, os nomes e
+   matrículas dos funcionários ativos daquela loja, e o envio de comprovante.
+   Não há menu de administração, histórico, relatórios ou consulta de anexos.
+6. Os registros chegam como Pendentes para você/RH conferirem normalmente.
+7. Para bloquear o acesso, desative o link em Links das lojas. Também deixa
+   de funcionar ao expirar ou se o encarregado associado for desativado.
+
+IMPORTANTE: A PUBLICAÇÃO AINDA É NECESSÁRIA
+O arquivo recebido não é um site já publicado. Para que o link funcione no
+celular ou computador do encarregado, a aplicação precisa estar em servidor
+com HTTPS e dados persistentes. Informar um endereço no formulário não cria
+nem publica um servidor. Use somente o endereço real onde o app está online.
+O iniciador Windows permanece local. Não compartilhe localhost.
+Se você ainda não tem hospedagem, essa etapa precisa ser definida antes de
+usar os links fora do próprio computador.
+
+PRIVACIDADE E SEGURANÇA DOS LINKS
+- O link é uma chave secreta: qualquer pessoa que o receber pode usá-lo.
+- Nome do responsável é solicitado, mas é uma declaração, NÃO login ou
+  comprovação de identidade. O histórico identifica o link utilizado.
+- Se precisar garantir identidade individual, mantenha login e senha ou
+  solicite autenticação adicional. Um link compartilhado sozinho não garante.
+- Tokens têm aleatoriedade criptográfica e somente o hash fica no banco.
+  Copie ao gerar; para recuperar um link perdido, desative e gere outro.
+- Validade usa UTC e inclui a data selecionada. Máximo aproximado: um ano.
+- Não publique o link em grupos abertos; não use encurtadores/analytics.
+  Configure o servidor para não registrar query strings com tokens e para
+  aplicar Referrer-Policy: no-referrer e limitação centralizada de requisições.
+- O cadastro do encarregado pode ter senha independente. Não compartilhe
+  essa senha se quiser que ele use exclusivamente o acesso por link.
+- O link não permite consultar ocorrências anteriores; apenas informa se
+  existe um registro sobreposto ao tentar enviar nova ausência.
+- Backups podem restaurar links antigos ativos: revise e revogue os links
+  depois de uma restauração, especialmente se houve vazamento.
+
+ATUALIZAÇÃO
+Preserve sua pasta dados e faça backup antes de atualizar. Copie os arquivos
+novos de programa e a lista inicial sem substituir o banco que você já usa.
+A nova tabela de links é criada automaticamente. O ZIP traz banco vazio de
+contas/ocorrências, com os mesmos 263 funcionários já cadastrados.
+
+TESTES DA NOVA FUNÇÃO
+Verificados limites de loja, rejeição de link inválido/expirado/desativado,
+usuário associado desativado, bloqueio de geração por não administrador,
+armazenamento somente do hash, envio pela interface e ausência de menus e
+histórico na tela restrita. Publicação real não foi feita nesta entrega.
+
+CONTROLE DE AUSÊNCIAS — PYTHON
+VERSÃO COM 263 FUNCIONÁRIOS CADASTRADOS EM 27 LOJAS
+
+Todos os 263 registros do CSV enviado estão incluídos, ativos e com suas
+matrículas e nomes originais. Não havia matrículas duplicadas nem campos
+obrigatórios vazios. A coluna Loja foi usada como setor de acesso.
+O banco incluído não contém contas de acesso: crie seu administrador.
+A lista não contém senhas; funcionários não recebem login automaticamente.
+
+SE VOCÊ JÁ USA A VERSÃO ANTERIOR
+Antes de atualizar, feche o sistema e faça backup da pasta dados.
+Copie os arquivos de programa novos e funcionarios_iniciais.json para a
+pasta antiga, mas NÃO substitua sua pasta dados pelo banco incluído no ZIP.
+Ao abrir, o sistema adiciona as matrículas ausentes uma única vez.
+Matrículas que já existam são mantidas, sem alterar nome ou setor anterior.
+Em instalação nova, basta extrair o pacote completo normalmente.
+
+O QUE VOCÊ RECEBE
+Aplicação com telas no navegador, banco de dados local, login individual,
+perfis de administrador/RH/encarregado, cadastro de funcionários, faltas,
+atestados e outras ausências. Não é um executável independente: requer Python.
+Esta entrega é um sistema independente, não altera aplicativos anteriores.
+
+COMO INICIAR NO WINDOWS
+1. Instale Python 3.11 ou superior pelo site oficial do Python.
+   Na instalação, marque a opção para adicionar Python ao PATH.
+2. Extraia todo o ZIP para uma pasta do seu computador.
+3. Dê dois cliques em INSTALAR_WINDOWS.bat e aguarde.
+   A primeira instalação precisa de internet.
+4. Dê dois cliques em INICIAR_WINDOWS.bat.
+5. Mantenha a janela aberta enquanto usar. A aplicação abre no navegador.
+   Se não abrir automaticamente, acesse localhost:8501 no navegador.
+
+PRIMEIRO ACESSO
+- Crie sua conta de administrador. Não existe senha padrão.
+- Os 263 funcionários da lista já estão cadastrados. Confira em Funcionários.
+- Novos funcionários podem ser cadastrados normalmente.
+- Cadastre cada encarregado em Usuários, escolhendo sua loja na lista.
+  Cada encarregado recebe acesso a uma loja/setor nesta versão.
+- O nome do setor deve ser exatamente igual no cadastro do encarregado
+  e do funcionário. Um encarregado acessa somente o seu setor.
+- Cadastre RH, se desejar. RH e administrador veem todos os setores.
+- Oriente cada usuário a trocar a senha inicial em Minha senha.
+
+ROTINA
+1. O encarregado identifica que o funcionário não veio.
+2. Entra com seu login, abre Lançar ausência e seleciona o funcionário.
+3. Informa a data inicial/final, o tipo e uma observação administrativa.
+4. Pode anexar comprovante PDF, PNG ou JPEG de até 10 MB.
+5. O registro fica Pendente. O RH confere e decide se é Justificada,
+   Não justificada ou Cancelada, registrando um parecer obrigatório.
+6. Registros e relatórios permite filtrar e baixar CSV que abre no Excel.
+   Não é arquivo XLSX. Se necessário, importe no Excel com separador ;.
+
+DOCUMENTOS E HISTÓRICO
+- O encarregado pode enviar documentos, mas somente RH/administrador
+  consultam os anexos, para reduzir exposição de dados de saúde.
+- Uma ausência não pode se sobrepor a outra não cancelada do funcionário.
+- Para corrigir datas/tipo/anexo, o RH cancela o registro com justificativa
+  e faz-se um novo lançamento. O histórico anterior permanece.
+- A auditoria registra criação, conferência, acesso a anexos e outras ações.
+- Não há exclusão de registros pela interface, reset de senha, importação
+  em massa, cálculo de folha, integração com ponto ou alertas automáticos.
+- Para funcionário transferido de setor, esta versão requer adaptação do
+  cadastro; não crie matrícula duplicada nem altere o banco manualmente.
+
+DADOS E BACKUP
+- Dados e anexos ficam no arquivo ausencias.sqlite3 dentro da pasta dados,
+  criada ao iniciar. Não apague esta pasta e não a envie para repositórios.
+- Faça backups frequentes em Auditoria e backup e guarde-os protegidos.
+- Para restaurar: feche o sistema, guarde uma cópia do banco atual e
+  substitua o arquivo ausencias.sqlite3 pelo backup, com o mesmo nome.
+  O backup também restaura os usuários e senhas daquele momento.
+- Quem tiver acesso ao arquivo do banco pode acessar os dados. Não há
+  criptografia do banco/anexos: use disco criptografado e permissões no SO.
+
+ACESSO DOS ENCARREGADOS POR CELULAR OU OUTRO COMPUTADOR
+O iniciador incluído abre somente no próprio computador. Para que cada
+encarregado acesse do seu dispositivo, é necessário instalar/publicar uma
+única instância em servidor com HTTPS e armazenamento persistente. A entrega
+não está publicada na internet e não cria automaticamente endereço público.
+Não use cópias separadas para cada pessoa, pois os bancos não sincronizam.
+Não use SQLite em hospedagem com disco temporário (por exemplo, um deploy
+padrão sem volume persistente): os dados podem ser perdidos. Para hospedagem
+cloud ou maior volume de acessos, recomenda-se adaptar para PostgreSQL.
+Antes de liberar a instalação, crie o administrador localmente ou proteja
+o primeiro cadastro com a variável AUSENCIAS_SETUP_KEY. Sem isso, o primeiro
+visitante de uma instalação nova pode cadastrar o administrador.
+AUSENCIAS_DATA_DIR permite escolher uma pasta persistente para os dados.
+
+SEGURANÇA E LGPD
+Senhas usam hash PBKDF2 com sal individual; há controle de acesso por setor,
+validações no backend, sessão com expiração por inatividade e intervalo de
+5 segundos entre tentativas inválidas na mesma sessão. Essa limitação não
+substitui proteção centralizada contra força bruta. Para produção, configure
+HTTPS, restrição de acesso, controle de tentativas no servidor, antivírus para
+anexos, backups e revisão de segurança. Não foi feita auditoria de segurança
+ou teste de carga. Não registre CID/diagnóstico nas observações; defina com
+RH/jurídico a finalidade, base legal, retenção e acesso aos dados de saúde.
+Datas contam dias corridos, incluindo fins de semana. Não determinam descontos
+salariais, validade médica ou regras de jornada automaticamente.
+
+OUTROS SISTEMAS OPERACIONAIS
+Na pasta extraída, instale: python -m pip install -r requirements.txt
+Depois inicie: python iniciar.py
+Para testes do núcleo: python test_sistema.py
+
+VALIDAÇÃO REALIZADA
+Cinco testes automatizados passaram: autenticação/troca de senha, permissões
+por setor, sobreposição/cancelamento, validação/acesso a anexo, backup e
+usuário desativado. Também foram testados o cadastro inicial, login e abertura
+das oito telas do administrador sem exceções. Isso não comprova publicação,
+uso real por sua equipe, antivírus dos anexos ou funcionamento sob carga.
+
+VALIDAÇÃO DA IMPORTAÇÃO
+Conferidos todos os 263 nomes, matrículas e lojas contra o CSV original;
+27 lojas, todos ativos, nenhuma conta ou ausência fictícia. Testada a
+importação repetida sem duplicar funcionários e preservação de cadastro
+já existente com a mesma matrícula.
